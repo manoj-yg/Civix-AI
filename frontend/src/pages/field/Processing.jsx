@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { Loader2, CheckCircle2, AlertCircle, Cpu, ShieldCheck } from 'lucide-react';
+import { Loader2, CheckCircle2, AlertCircle, Cpu, ShieldCheck, Sparkles, Layers } from 'lucide-react';
 import { inspectionApi } from '../../api/inspection.api';
 
 const STAGES = [
-  { id: 'upload', label: 'Media Received & Uploaded' },
-  { id: 'yolo', label: 'Running Object Defect Detection' },
-  { id: 'unet', label: 'Segmenting Damaged Surface Area' },
+  { id: 'upload', label: 'Inspection Media Received & Geo-Tagged' },
+  { id: 'yolo', label: 'Running YOLOv8 Object Defect Detection' },
+  { id: 'unet', label: 'Segmenting Damaged Surface Area (U-Net)' },
   { id: 'xgboost', label: 'Evaluating Structural Severity & Risk Score' },
   { id: 'lstm', label: 'Forecasting 30-Day Deterioration Trend' },
-  { id: 'blockchain', label: 'Logging Immutably on Polygon Blockchain' },
+  { id: 'blockchain', label: 'Cryptographically Stamping on Polygon Blockchain' },
 ];
 
 export const Processing = () => {
@@ -30,15 +30,13 @@ export const Processing = () => {
     let interval;
     let stageCounter = 0;
 
-    // Increment stage visual indicator
     interval = setInterval(() => {
       stageCounter += 1;
       if (stageCounter < STAGES.length) {
         setCurrentStage(stageCounter);
       }
-    }, 1800);
+    }, 1500);
 
-    // Poll backend job state
     const pollJob = async () => {
       try {
         if (jobId) {
@@ -55,18 +53,17 @@ export const Processing = () => {
           }
         }
       } catch {
-        // Fallback timer auto-complete if job API unpolled
+        // Fallback timer auto-complete
       }
     };
 
     const pollTimer = setInterval(pollJob, 2000);
 
-    // Direct transition timeout fallback
     const timeout = setTimeout(() => {
       clearInterval(interval);
       clearInterval(pollTimer);
       navigate(`/field/result?inspection_id=${inspectionId}`);
-    }, 9000);
+    }, 8500);
 
     return () => {
       clearInterval(interval);
@@ -77,13 +74,13 @@ export const Processing = () => {
 
   if (error) {
     return (
-      <div className="p-8 text-center bg-white dark:bg-slate-900 border border-red-200 rounded-2xl my-8">
+      <div className="p-8 text-center bg-white border border-red-200 rounded-3xl my-8 shadow-subtle max-w-lg mx-auto">
         <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-2" />
-        <h3 className="text-base font-bold text-red-900 dark:text-red-200">Processing Error</h3>
-        <p className="text-xs text-red-600 dark:text-red-300 mt-1 mb-4">{error}</p>
+        <h3 className="text-base font-bold text-red-900">Processing Error</h3>
+        <p className="text-xs text-red-600 mt-1 mb-4">{error}</p>
         <button
           onClick={() => navigate('/field/new')}
-          className="px-4 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold"
+          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm"
         >
           Try New Inspection
         </button>
@@ -92,37 +89,47 @@ export const Processing = () => {
   }
 
   return (
-    <div className="py-10 px-4 text-center space-y-6">
-      <div className="w-16 h-16 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center mx-auto text-blue-600">
-        <Loader2 className="w-8 h-8 animate-spin" />
+    <div className="py-10 px-4 text-center space-y-6 max-w-lg mx-auto font-sans">
+      {/* Animated Spinner Icon */}
+      <div className="relative inline-block">
+        <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-blue-50 to-emerald-50 border-2 border-emerald-300 flex items-center justify-center mx-auto text-emerald-600 shadow-civic-green">
+          <Loader2 className="w-10 h-10 animate-spin text-emerald-600" />
+        </div>
+        <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold border-2 border-white shadow-sm">
+          AI
+        </span>
       </div>
 
       <div>
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Executing AI Inspection Pipeline</h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Unified Multi-Model Pipeline Processing</p>
+        <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Executing AI Pipeline</h2>
+        <p className="text-xs text-slate-500 font-medium mt-1">Multi-Model Defect Detection & Blockchain Verification</p>
       </div>
 
       {/* Stage Progress List */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-left space-y-3 shadow-xs">
+      <div className="bg-white border border-slate-200 rounded-3xl p-5 text-left space-y-3.5 shadow-subtle">
         {STAGES.map((st, idx) => {
           const isDone = idx < currentStage;
           const isCurrent = idx === currentStage;
           return (
-            <div key={st.id} className="flex items-center gap-3">
+            <div key={st.id} className="flex items-center gap-3 transition-all">
               {isDone ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-4 h-4 fill-emerald-600 text-white" />
+                </div>
               ) : isCurrent ? (
-                <Loader2 className="w-4 h-4 text-blue-600 animate-spin shrink-0" />
+                <div className="w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 animate-pulse">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                </div>
               ) : (
-                <div className="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-700 shrink-0" />
+                <div className="w-5 h-5 rounded-full border-2 border-slate-200 shrink-0" />
               )}
               <span
-                className={`text-xs font-medium ${
+                className={`text-xs ${
                   isDone
-                    ? 'text-slate-800 dark:text-slate-200'
+                    ? 'text-slate-800 font-bold'
                     : isCurrent
-                    ? 'text-blue-600 font-semibold'
-                    : 'text-slate-400 dark:text-slate-500'
+                    ? 'text-blue-600 font-extrabold'
+                    : 'text-slate-400 font-medium'
                 }`}
               >
                 {st.label}
@@ -134,3 +141,4 @@ export const Processing = () => {
     </div>
   );
 };
+

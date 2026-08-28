@@ -2,7 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { SeverityBadge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
-import { MapPin, FileSpreadsheet, ExternalLink, ShieldCheck, CheckCircle2, ChevronLeft, Copy, Check, Eye, Camera, AlertOctagon } from 'lucide-react';
+import {
+  MapPin,
+  FileSpreadsheet,
+  ExternalLink,
+  ShieldCheck,
+  CheckCircle2,
+  ChevronLeft,
+  Copy,
+  Check,
+  Eye,
+  Camera,
+  AlertOctagon,
+  Sparkles,
+  ArrowRight
+} from 'lucide-react';
 import { inspectionApi } from '../../api/inspection.api';
 import { blockchainApi } from '../../api/blockchain.api';
 import { reportApi } from '../../api/report.api';
@@ -49,13 +63,18 @@ export const Result = () => {
   }, [inspectionId, navigate]);
 
   const copyToClipboard = (text) => {
+    if (!text) return;
     navigator.clipboard.writeText(text);
     setCopiedTx(true);
     setTimeout(() => setCopiedTx(false), 2000);
   };
 
   if (loading) {
-    return <div className="p-12 text-center text-xs text-slate-500 font-semibold">Loading AI detection analysis from database...</div>;
+    return (
+      <div className="p-12 text-center text-xs text-slate-400 font-bold bg-white rounded-3xl border border-slate-200 shadow-subtle max-w-lg mx-auto">
+        Loading AI detection analysis from database...
+      </div>
+    );
   }
 
   const detections = inspection?.detections || [];
@@ -82,30 +101,32 @@ export const Result = () => {
   const polygonscanUrl = blockchainVerify?.polygonscan_url || inspection?.device_info?.polygonscan_url || (realTxHash ? `https://amoy.polygonscan.com/tx/${realTxHash}` : null);
 
   return (
-    <div className="space-y-4 font-sans max-w-2xl mx-auto">
-      <div className="flex items-center justify-between">
-        <Link to="/field" className="text-xs font-semibold text-slate-500 flex items-center gap-1">
+    <div className="space-y-4 font-sans max-w-lg mx-auto">
+      {/* Top Breadcrumb Header */}
+      <div className="flex items-center justify-between bg-white border border-slate-200 p-3.5 rounded-2xl shadow-subtle">
+        <Link to="/field" className="text-xs font-extrabold text-slate-600 hover:text-slate-900 flex items-center gap-1">
           <ChevronLeft className="w-4 h-4" /> Home
         </Link>
-        <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+        <span className="text-[10px] font-extrabold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
+          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
           AI Analysis Complete
         </span>
       </div>
 
-      {/* Before & After Image Comparison Container */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+      {/* Frame Comparison Viewer */}
+      <div className="bg-white border border-slate-200 rounded-3xl p-4 shadow-subtle space-y-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
             <button
               onClick={() => setActiveTab('annotated')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                 activeTab === 'annotated'
                   ? 'bg-red-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:text-slate-900'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <AlertOctagon className="w-3.5 h-3.5" />
-              <span>After Detection (AI Marked)</span>
+              <span>AI Marked</span>
             </button>
 
             <button
@@ -113,20 +134,20 @@ export const Result = () => {
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                 activeTab === 'raw'
                   ? 'bg-slate-900 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:text-slate-900'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Camera className="w-3.5 h-3.5" />
-              <span>Before Detection (Original)</span>
+              <span>Original</span>
             </button>
           </div>
 
-          <span className="text-[10px] font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
-            30+ FPS YOLO
+          <span className="text-[10px] font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200">
+            YOLOv8 Edge
           </span>
         </div>
 
-        <div className="relative rounded-xl overflow-hidden border-2 border-slate-200 aspect-video bg-slate-900 flex items-center justify-center shadow-inner">
+        <div className="relative rounded-2xl overflow-hidden border-2 border-slate-200 aspect-video bg-slate-900 flex items-center justify-center shadow-inner">
           <img
             src={activeTab === 'annotated' ? annotUrl : rawUrl}
             alt="Defect Inspection Frame"
@@ -138,72 +159,72 @@ export const Result = () => {
 
           <div className="absolute top-2.5 left-2.5">
             {activeTab === 'annotated' ? (
-              <span className="bg-red-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-md shadow-md flex items-center gap-1 animate-pulse">
-                <span>⚠️ {primaryDetection.class_name || 'Pothole'} Localized ({formatConfidence(primaryDetection.confidence || 0.88)})</span>
+              <span className="bg-red-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg shadow-md flex items-center gap-1 animate-pulse">
+                <span>⚠️ {primaryDetection.class_name || 'Pothole'} ({formatConfidence(primaryDetection.confidence || 0.88)})</span>
               </span>
             ) : (
-              <span className="bg-slate-900/85 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-md shadow-md flex items-center gap-1">
-                <span>Original Camera Frame (Raw)</span>
+              <span className="bg-slate-900/85 backdrop-blur-md text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg shadow-md flex items-center gap-1">
+                <span>Original Camera Frame</span>
               </span>
             )}
           </div>
 
-          <div className="absolute bottom-2 left-2 bg-black/75 backdrop-blur-xs text-white text-[10px] font-medium px-2 py-0.5 rounded-md flex items-center gap-1">
-            <MapPin className="w-3 h-3 text-red-400" />
+          <div className="absolute bottom-2 left-2 bg-slate-900/85 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-0.5 rounded-lg flex items-center gap-1">
+            <MapPin className="w-3 h-3 text-emerald-400" />
             <span>{formatCoords(inspection?.latitude, inspection?.longitude)}</span>
           </div>
         </div>
       </div>
 
-      {/* Primary Result Summary Card */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-4">
+      {/* Analysis Details & Risk Card */}
+      <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-subtle space-y-4">
         <div className="flex items-start justify-between">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Infrastructure Asset</span>
-            <h3 className="text-base font-bold text-slate-900 capitalize">{inspection?.asset_type || 'Road Surface'}</h3>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">{inspection?.work_notes || 'Bengaluru Road Corridor'}</p>
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Infrastructure Asset</span>
+            <h3 className="text-base font-extrabold text-slate-900 capitalize">{inspection?.asset_type || 'Road Surface'}</h3>
+            <p className="text-xs text-slate-500 font-medium mt-0.5">{inspection?.work_notes || 'Bengaluru Infrastructure Corridor'}</p>
           </div>
           <SeverityBadge level={severity.severity_level || 'HIGH'} />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
-          <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-            <span className="text-[10px] font-semibold text-slate-400 block uppercase">Defect Type</span>
-            <span className="text-sm font-bold text-slate-900 capitalize">{primaryDetection.class_name || 'Road Pothole'}</span>
-            <span className="text-[11px] text-red-600 font-semibold block mt-0.5">
+        <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+          <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+            <span className="text-[10px] font-bold text-slate-400 block uppercase">Defect Class</span>
+            <span className="text-xs sm:text-sm font-extrabold text-slate-900 capitalize">{primaryDetection.class_name || 'Road Pothole'}</span>
+            <span className="text-[10px] text-emerald-700 font-bold block mt-0.5">
               Confidence: {formatConfidence(primaryDetection.confidence || 0.88)}
             </span>
           </div>
 
-          <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-            <span className="text-[10px] font-semibold text-slate-400 block uppercase">Risk Rating</span>
-            <span className="text-sm font-bold text-red-600">{formatScore(severity.overall_score || 75)}</span>
-            <span className="text-[11px] text-slate-500 font-medium block mt-0.5">Priority Assessment</span>
+          <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+            <span className="text-[10px] font-bold text-slate-400 block uppercase">Severity Score</span>
+            <span className="text-xs sm:text-sm font-extrabold text-red-600">{formatScore(severity.overall_score || 75)} / 100</span>
+            <span className="text-[10px] text-slate-500 font-medium block mt-0.5">Priority Index</span>
           </div>
         </div>
 
         {/* Recommended Action Box */}
-        <div className="bg-blue-50/80 border border-blue-200 rounded-xl p-3.5 space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700">Recommended Action</span>
-          <p className="text-xs font-semibold text-blue-900">
-            {severity.recommendation || 'Schedule maintenance repair within 7 days.'}
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-3.5 space-y-1 shadow-2xs">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">Engineering Recommendation</span>
+          <p className="text-xs font-bold text-blue-900">
+            {severity.recommendation || 'Schedule asphalt patch repair within 7 days.'}
           </p>
         </div>
 
-        {/* Real Polygon Blockchain Transaction Receipt */}
+        {/* Polygon Blockchain Transaction Proof */}
         {realTxHash && (
-          <div className="bg-emerald-50/80 border border-emerald-300 rounded-xl p-3.5 space-y-2">
+          <div className="bg-emerald-50/80 border border-emerald-300 rounded-2xl p-3.5 space-y-2 shadow-2xs">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-emerald-800 font-bold text-xs">
+              <div className="flex items-center gap-1.5 text-emerald-800 font-extrabold text-xs">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Logged Immutably to Polygon Blockchain</span>
+                <span>Immutably Stamped on Polygon</span>
               </div>
               {polygonscanUrl && (
                 <a
                   href={polygonscanUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[10px] font-bold text-blue-700 hover:text-blue-900 flex items-center gap-1"
+                  className="text-[10px] font-extrabold text-blue-700 hover:text-blue-900 flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-emerald-200 shadow-2xs"
                 >
                   <span>PolygonScan</span>
                   <ExternalLink className="w-3 h-3" />
@@ -211,14 +232,14 @@ export const Result = () => {
               )}
             </div>
 
-            <div className="bg-white p-2.5 rounded-lg border border-emerald-200 space-y-1">
+            <div className="bg-white p-2.5 rounded-xl border border-emerald-200 space-y-1">
               <div className="flex items-center justify-between">
                 <span className="text-[9px] font-bold text-slate-400 uppercase">On-Chain TxHash</span>
                 <button
                   onClick={() => copyToClipboard(realTxHash)}
-                  className="text-[9px] font-bold text-slate-500 hover:text-slate-800 flex items-center gap-0.5"
+                  className="text-[9px] font-bold text-slate-600 hover:text-slate-900 flex items-center gap-0.5"
                 >
-                  {copiedTx ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                  {copiedTx ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-slate-500" />}
                   {copiedTx ? 'Copied' : 'Copy'}
                 </button>
               </div>
@@ -231,10 +252,10 @@ export const Result = () => {
       </div>
 
       {/* Action CTA Buttons */}
-      <div className="space-y-2">
-        <Link to={`/admin/inspections/${inspectionId}`} className="block">
-          <Button fullWidth variant="primary" size="md" className="bg-blue-600 hover:bg-blue-700 text-white font-bold">
-            View Complete Inspection Details & Before/After Comparison
+      <div className="space-y-2 pt-1">
+        <Link to={`/field/inspections/${inspectionId}`} className="block">
+          <Button fullWidth variant="primary" size="md" className="py-3 text-xs sm:text-sm font-extrabold shadow-sm">
+            View Complete Inspection Timeline
           </Button>
         </Link>
 
@@ -244,11 +265,12 @@ export const Result = () => {
           rel="noopener noreferrer"
           className="block"
         >
-          <Button fullWidth variant="outline" size="md" icon={FileSpreadsheet} className="border-slate-300 text-slate-700 font-bold">
-            Download PDF Engineering Report
+          <Button fullWidth variant="outline" size="md" icon={FileSpreadsheet} className="text-slate-700 py-2.5 text-xs font-bold">
+            Download Engineering PDF Report
           </Button>
         </a>
       </div>
     </div>
   );
 };
+

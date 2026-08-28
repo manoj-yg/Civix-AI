@@ -4,34 +4,63 @@
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 font-sans min-h-screen overflow-x-hidden antialiased;
+    @apply bg-slate-50 text-slate-900 font-sans min-h-screen overflow-x-hidden antialiased selection:bg-blue-600 selection:text-white;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply tracking-tight text-slate-900 font-bold;
   }
 }
 
-/* Modern Light Theme Utilities */
-.glass-panel-light {
+/* Glassmorphism & Header Utilities */
+.glass-header-light {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.glass-nav-light {
   background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 -4px 20px -2px rgba(0, 0, 0, 0.04);
+}
+
+.glass-card-green {
+  background: linear-gradient(135deg, rgba(236, 253, 245, 0.9) 0%, rgba(255, 255, 255, 0.95) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(167, 243, 208, 0.7);
+  box-shadow: 0 4px 20px -2px rgba(16, 185, 129, 0.08);
+}
+
+.glass-card-blue {
+  background: linear-gradient(135deg, rgba(239, 246, 255, 0.9) 0%, rgba(255, 255, 255, 0.95) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(191, 219, 254, 0.7);
+  box-shadow: 0 4px 20px -2px rgba(37, 99, 235, 0.08);
 }
 
 .card-light {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 1rem;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
 }
 
-/* Animations */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+.card-light:hover {
+  box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.06);
 }
 
-.animate-fadeIn {
-  animation: fadeIn 0.25s ease-out forwards;
+/* Civic Focus Rings */
+.focus-ring-civic {
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all;
+}
+
+.focus-ring-emerald {
+  @apply focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all;
 }
 
 /* Custom Scrollbar */
@@ -41,16 +70,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
-  border-radius: 4px;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2563eb;
+  background: #94a3b8;
 }
 
 /* Leaflet Map Custom Styling */
@@ -63,9 +92,9 @@
 }
 
 .custom-leaflet-popup .leaflet-popup-content-wrapper {
-  padding: 6px;
+  padding: 8px;
   border-radius: 1rem;
-  box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.12);
   border: 1px solid #e2e8f0;
 }
 

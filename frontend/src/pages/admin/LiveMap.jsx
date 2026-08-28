@@ -300,7 +300,7 @@ export const LiveMap = () => {
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-            <span>🔴 Danger: {stats.by_status?.PENDING || 0}</span>
+            <span>Open Hazard: {stats.by_status?.PENDING || 0}</span>
           </button>
 
           <button
@@ -312,7 +312,7 @@ export const LiveMap = () => {
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-orange-500"></span>
-            <span>🟠 In Progress: {stats.by_status?.IN_PROGRESS || 0}</span>
+            <span>In Progress: {stats.by_status?.IN_PROGRESS || 0}</span>
           </button>
 
           <button
@@ -324,7 +324,7 @@ export const LiveMap = () => {
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>🟢 Solved: {stats.by_status?.COMPLETED || 0}</span>
+            <span>Resolved: {stats.by_status?.COMPLETED || 0}</span>
           </button>
         </div>
       </div>
@@ -397,24 +397,24 @@ export const LiveMap = () => {
         ))}
       </MapContainer>
 
-      {/* 4. Google Maps-Style Floating Place Card Detail Drawer */}
+      {/* 4. Floating Place Card Detail Drawer */}
       {selectedPlace && (
         <div className="absolute bottom-3 left-3 right-3 sm:right-auto sm:w-96 z-[450] bg-white/95 backdrop-blur-md rounded-3xl p-5 shadow-2xl border border-slate-200/90 space-y-3.5 animate-fadeIn max-h-[85vh] overflow-y-auto">
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-black text-slate-900 text-sm">{selectedPlace.defect_type}</span>
+                <span className="font-extrabold text-slate-900 text-sm capitalize">{selectedPlace.defect_type}</span>
                 {selectedPlace.status === 'COMPLETED' || selectedPlace.status === 'WORK_DONE' ? (
-                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-emerald-300">
-                    🟢 SOLVED
+                  <span className="bg-emerald-50 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border border-emerald-200">
+                    RESOLVED
                   </span>
                 ) : selectedPlace.status === 'IN_PROGRESS' ? (
-                  <span className="bg-orange-100 text-orange-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-orange-300">
-                    🟠 IN PROGRESS
+                  <span className="bg-orange-50 text-orange-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border border-orange-200">
+                    IN PROGRESS
                   </span>
                 ) : (
-                  <span className="bg-red-100 text-red-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-red-300">
-                    🔴 DANGER
+                  <span className="bg-red-50 text-red-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border border-red-200">
+                    OPEN HAZARD
                   </span>
                 )}
               </div>
@@ -469,7 +469,7 @@ export const LiveMap = () => {
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60"
                 title="Copy Address"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
               </button>
             </div>
 
@@ -477,10 +477,10 @@ export const LiveMap = () => {
               href={`https://www.google.com/maps/dir/?api=1&destination=${selectedPlace.latitude},${selectedPlace.longitude}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-800 pt-1"
+              className="inline-flex items-center gap-1 text-[11px] font-extrabold text-blue-600 hover:text-blue-800 pt-1"
             >
               <Navigation className="w-3 h-3 text-blue-600" />
-              <span>Get Directions in Google Maps</span>
+              <span>Get Directions in Maps</span>
               <ExternalLink className="w-2.5 h-2.5" />
             </a>
           </div>
@@ -507,7 +507,7 @@ export const LiveMap = () => {
                   setNewStatus(selectedPlace.status === 'COMPLETED' ? 'IN_PROGRESS' : 'COMPLETED');
                   setStatusModalOpen(true);
                 }}
-                className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-colors"
+                className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors"
               >
                 <Wrench className="w-3.5 h-3.5 text-amber-400" />
                 <span>Update Work Order Status</span>
@@ -517,7 +517,7 @@ export const LiveMap = () => {
             <div className="grid grid-cols-2 gap-2">
               <Link
                 to={`/admin/inspections/${selectedPlace.inspection_id}`}
-                className="block text-center py-2 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-xl font-bold text-xs border border-blue-200 font-bold"
+                className="block text-center py-2 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-xl font-bold text-xs border border-blue-200"
               >
                 Full Details
               </Link>
@@ -525,7 +525,7 @@ export const LiveMap = () => {
                 href={reportApi.getPDFReportUrl(selectedPlace.inspection_id)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block text-center py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold text-xs border border-slate-200 font-bold flex items-center justify-center gap-1"
+                className="block text-center py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold text-xs border border-slate-200 flex items-center justify-center gap-1"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" /> PDF
               </a>
@@ -536,7 +536,7 @@ export const LiveMap = () => {
 
       {/* 5. Status Update Modal */}
       {statusModalOpen && selectedPlace && (
-        <div className="fixed inset-0 z-[500] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[500] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-fadeIn">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
@@ -544,74 +544,74 @@ export const LiveMap = () => {
                   <Wrench className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-slate-900">Update BBMP Work Order</h3>
+                  <h3 className="text-sm font-extrabold text-slate-900">Update Work Order Status</h3>
                   <p className="text-[11px] text-slate-500 font-mono">#{selectedPlace.inspection_id.slice(0, 10)}</p>
                 </div>
               </div>
-              <button onClick={() => setStatusModalOpen(false)} className="p-1 rounded-lg hover:bg-slate-100 text-slate-400">
+              <button onClick={() => setStatusModalOpen(false)} className="p-1 rounded-xl hover:bg-slate-100 text-slate-400">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3.5 text-xs">
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Target Tri-Color Status</label>
+                <label className="font-extrabold text-slate-700 block mb-1 text-[10px] uppercase tracking-wider">Target Tri-Color Status</label>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setNewStatus('PENDING')}
-                    className={`py-2 rounded-xl font-extrabold border text-center transition-all ${
+                    className={`py-2 rounded-2xl font-extrabold border text-center transition-all ${
                       newStatus === 'PENDING' ? 'bg-red-600 text-white border-red-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200'
                     }`}
                   >
-                    🔴 Danger
+                    Open Hazard
                   </button>
                   <button
                     type="button"
                     onClick={() => setNewStatus('IN_PROGRESS')}
-                    className={`py-2 rounded-xl font-extrabold border text-center transition-all ${
+                    className={`py-2 rounded-2xl font-extrabold border text-center transition-all ${
                       newStatus === 'IN_PROGRESS' ? 'bg-orange-600 text-white border-orange-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200'
                     }`}
                   >
-                    🟠 In Progress
+                    In Progress
                   </button>
                   <button
                     type="button"
                     onClick={() => setNewStatus('COMPLETED')}
-                    className={`py-2 rounded-xl font-extrabold border text-center transition-all ${
+                    className={`py-2 rounded-2xl font-extrabold border text-center transition-all ${
                       newStatus === 'COMPLETED' ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200'
                     }`}
                   >
-                    🟢 Solved
+                    Resolved
                   </button>
                 </div>
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Assigned BBMP Engineer / Contractor</label>
+                <label className="font-extrabold text-slate-700 block mb-1 text-[10px] uppercase tracking-wider">Assigned Engineer / Division</label>
                 <input
                   type="text"
                   placeholder="e.g. Ward 150 Executive Engineer"
                   value={assignedEngineer}
                   onChange={(e) => setAssignedEngineer(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium focus-ring-civic"
                 />
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Work Resolution Notes</label>
+                <label className="font-extrabold text-slate-700 block mb-1 text-[10px] uppercase tracking-wider">Work Resolution Notes</label>
                 <textarea
                   rows={2}
                   placeholder="e.g. Asphalt patch completed with hot bitumen mix"
                   value={resolutionNotes}
                   onChange={(e) => setResolutionNotes(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium focus-ring-civic"
                 />
               </div>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-              <Button size="sm" variant="outline" onClick={() => setStatusModalOpen(false)}>
+              <Button size="sm" variant="outline" onClick={() => setStatusModalOpen(false)} className="rounded-xl font-extrabold">
                 Cancel
               </Button>
               <Button
@@ -619,7 +619,7 @@ export const LiveMap = () => {
                 variant="primary"
                 onClick={handleSaveStatusUpdate}
                 loading={updating}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                className="bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-xl"
               >
                 Save & Broadcast
               </Button>
@@ -630,3 +630,4 @@ export const LiveMap = () => {
     </div>
   );
 };
+

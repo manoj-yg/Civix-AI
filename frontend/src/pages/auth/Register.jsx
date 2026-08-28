@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/common/Button';
-import { Shield, Lock, Mail, User, Building2 } from 'lucide-react';
+import { ShieldCheck, Lock, Mail, User, Building2, AlertCircle, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 
 export const Register = () => {
   const navigate = useNavigate();
@@ -12,9 +12,8 @@ export const Register = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('INSPECTOR');
-  const [department, setDepartment] = useState('Roads & Infrastructure');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-
   const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
@@ -36,99 +35,127 @@ export const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans">
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans selection:bg-blue-600 selection:text-white">
+      {/* Background Orbs */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div className="absolute -top-32 -left-32 w-96 h-96 bg-blue-100 rounded-full blur-3xl opacity-60"></div>
+        <div className="absolute top-1/2 -right-32 w-96 h-96 bg-emerald-100 rounded-full blur-3xl opacity-60"></div>
+      </div>
+
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-2xl mx-auto shadow-md">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-emerald-500 flex items-center justify-center text-white font-extrabold text-2xl shadow-civic-green mx-auto border-2 border-white ring-4 ring-blue-50">
           C
         </div>
-        <h2 className="mt-4 text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Register Municipal User</h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Access CIVIX Field App & Infrastructure Dashboard
+        <h1 className="mt-3 text-2xl font-extrabold text-slate-900 tracking-tight">Register User Account</h1>
+        <p className="mt-1 text-xs text-slate-500 font-medium">
+          Access CIVIX Field App, Citizen Portal & GIS Intelligence
         </p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
-        <div className="bg-white dark:bg-slate-900 py-8 px-6 shadow-xl rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="bg-white py-7 px-6 sm:px-8 shadow-elevated rounded-3xl border border-slate-200/90 space-y-4">
           {error && (
-            <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-300 text-xs font-medium">
-              {error}
+            <div className="flex items-start gap-2.5 p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-semibold animate-fadeIn">
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-500 mt-0.5" />
+              <span>{error}</span>
             </div>
           )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Full Name</label>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Full Name</label>
               <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full text-xs pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-white"
-                  placeholder="Eng. Rahul Sharma"
+                  className="w-full text-xs font-medium pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus-ring-civic text-slate-900 placeholder:text-slate-400"
+                  placeholder="e.g. Ramesh Kumar"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Official Email</label>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Official / Personal Email</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full text-xs pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-white"
-                  placeholder="rahul@civix.gov"
+                  className="w-full text-xs font-medium pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus-ring-civic text-slate-900 placeholder:text-slate-400"
+                  placeholder="user@civix.gov"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Role</label>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Account Role</label>
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full text-xs px-3 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-white font-medium"
+                className="w-full text-xs font-bold px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus-ring-civic text-slate-900"
               >
-                <option value="INSPECTOR">Field Inspector</option>
-                <option value="ENGINEER">Municipal Engineer</option>
-                <option value="ADMIN">System Administrator</option>
                 <option value="CITIZEN">Public Citizen Reporter</option>
+                <option value="INSPECTOR">Municipal Field Inspector</option>
+                <option value="ENGINEER">Ward / Infrastructure Engineer</option>
+                <option value="ADMIN">System Administrator</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Password</label>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password</label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full text-xs pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-white"
+                  className="w-full text-xs font-medium pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus-ring-civic text-slate-900 placeholder:text-slate-400"
                   placeholder="••••••••"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-3 text-slate-400 hover:text-slate-600"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
-            <Button type="submit" fullWidth size="lg" loading={loading} className="mt-2 py-3">
-              Register Account
+            <Button
+              type="submit"
+              fullWidth
+              size="lg"
+              loading={loading}
+              variant={role === 'CITIZEN' ? 'emerald' : 'primary'}
+              className="py-3 text-xs"
+            >
+              Create Account
             </Button>
           </form>
 
           <div className="text-center pt-2">
             <p className="text-xs text-slate-500">
-              Already registered?{' '}
-              <Link to="/login" className="font-bold text-blue-600 hover:underline">
+              Already have an account?{' '}
+              <Link to="/login" className="font-bold text-blue-600 hover:text-blue-700 hover:underline">
                 Sign In
               </Link>
             </p>
           </div>
         </div>
+
+        <div className="mt-6 flex items-center justify-center gap-2 text-slate-400 text-[11px]">
+          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+          <span>Role-Based Access Control Protected</span>
+        </div>
       </div>
     </div>
   );
 };
+

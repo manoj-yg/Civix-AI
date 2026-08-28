@@ -145,19 +145,7 @@ export const InspectionDetails = () => {
           <ChevronLeft className="w-4 h-4" /> All Inspections
         </Link>
         <div className="flex items-center gap-2">
-          {normStatus === 'COMPLETED' || normStatus === 'WORK_DONE' ? (
-            <span className="bg-emerald-50 text-emerald-700 text-[11px] font-bold px-2.5 py-1 rounded-full border border-emerald-200">
-              🟢 Solved
-            </span>
-          ) : normStatus === 'IN_PROGRESS' ? (
-            <span className="bg-orange-50 text-orange-700 text-[11px] font-bold px-2.5 py-1 rounded-full border border-orange-200">
-              🟠 In Progress
-            </span>
-          ) : (
-            <span className="bg-red-50 text-red-700 text-[11px] font-bold px-2.5 py-1 rounded-full border border-red-200">
-              🔴 Danger / Pending
-            </span>
-          )}
+          <StatusBadge status={normStatus} />
           <SeverityBadge level={severity.severity_level || 'HIGH'} />
         </div>
       </div>

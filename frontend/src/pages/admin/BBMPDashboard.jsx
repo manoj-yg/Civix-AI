@@ -19,7 +19,11 @@ import {
   UserCheck,
   RefreshCw,
   Flame,
-  X
+  X,
+  ShieldCheck,
+  ChevronRight,
+  AlertOctagon,
+  Layers
 } from 'lucide-react';
 import { inspectionApi } from '../../api/inspection.api';
 import { reportApi } from '../../api/report.api';
@@ -69,7 +73,6 @@ export const BBMPDashboard = () => {
 
       const list = inspRes.data || inspRes.items || (Array.isArray(inspRes) ? inspRes : []);
       
-      // Sort primarily by severity (CRITICAL first, then HIGH, then MEDIUM, then LOW)
       const severityWeights = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
       const sorted = [...list].sort((a, b) => {
         const sevA = a.severity_assessment?.severity_level || 'LOW';
@@ -111,7 +114,6 @@ export const BBMPDashboard = () => {
         resolution_notes: notesVal,
       });
 
-      // Update in state
       setInspections((prev) =>
         prev.map((item) =>
           item.id === selectedItem.id
@@ -129,7 +131,6 @@ export const BBMPDashboard = () => {
       fetchData();
     } catch (err) {
       console.error('Failed to update status:', err);
-      alert('Failed to update work order. Please check backend connection.');
     } finally {
       setUpdating(false);
     }
@@ -146,113 +147,115 @@ export const BBMPDashboard = () => {
   });
 
   return (
-    <div className="space-y-5 font-sans">
+    <div className="space-y-6 font-sans">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl p-5 shadow-lg border border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-subtle flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-blue-600/30 border border-blue-500/40 text-blue-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shadow-2xs">
               <ShieldAlert className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-lg font-extrabold tracking-tight">BBMP & Engineering Operations Console</h1>
-              <p className="text-xs text-slate-300">
-                Municipal Severity-Prioritized Work Orders & Defect Resolution Management
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                Municipal Operations & Work Orders
+              </h1>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">
+                Severity-prioritized work orders, crew dispatch, and SLA resolution tracking
               </p>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 shrink-0">
           <a
             href={reportApi.getSummaryPDFReportUrl({ severity: activeSeverityTab, asset_type: infraFilter })}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition-all"
+            className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-extrabold flex items-center gap-2 shadow-sm transition-all"
           >
             <Download className="w-4 h-4" />
-            <span>Export Executive Severity PDF</span>
+            <span>Export Executive PDF</span>
           </a>
-          <Button size="sm" variant="outline" icon={RefreshCw} onClick={fetchData} loading={loading}>
+          <Button size="sm" variant="outline" icon={RefreshCw} onClick={fetchData} loading={loading} className="py-2.5 rounded-2xl font-extrabold text-xs">
             Refresh
           </Button>
         </div>
       </div>
 
       {/* KPI Stats Overview Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-red-200 dark:border-red-950/60 rounded-xl p-3.5 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-950/80 text-red-600 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-5 h-5" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-white border border-red-200 rounded-3xl p-4 sm:p-5 shadow-subtle flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 border border-red-100">
+            <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Critical Emergencies</span>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-xl font-extrabold text-red-600">{stats.by_severity?.CRITICAL || 0}</span>
-              <span className="text-[10px] text-red-700 bg-red-50 px-1.5 py-0.2 rounded font-semibold">Immediate Action</span>
+            <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Critical Emergencies</span>
+            <div className="flex items-baseline gap-1.5 mt-0.5">
+              <span className="text-2xl font-extrabold text-red-600">{stats.by_severity?.CRITICAL || 0}</span>
+              <span className="text-[10px] text-red-700 bg-red-50 px-2 py-0.5 rounded-full font-extrabold border border-red-200">Urgent</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-orange-200 dark:border-orange-950/60 rounded-xl p-3.5 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-950/80 text-orange-600 flex items-center justify-center shrink-0">
-            <Flame className="w-5 h-5" />
+        <div className="bg-white border border-orange-200 rounded-3xl p-4 sm:p-5 shadow-subtle flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0 border border-orange-100">
+            <Flame className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">High Severity</span>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-xl font-extrabold text-orange-600">{stats.by_severity?.HIGH || 0}</span>
-              <span className="text-[10px] text-orange-700 bg-orange-50 px-1.5 py-0.2 rounded font-semibold">High Priority</span>
+            <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">High Severity</span>
+            <div className="flex items-baseline gap-1.5 mt-0.5">
+              <span className="text-2xl font-extrabold text-orange-600">{stats.by_severity?.HIGH || 0}</span>
+              <span className="text-[10px] text-orange-700 bg-orange-50 px-2 py-0.5 rounded-full font-extrabold border border-orange-200">High Priority</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-950/60 rounded-xl p-3.5 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/80 text-blue-600 flex items-center justify-center shrink-0">
-            <Wrench className="w-5 h-5" />
+        <div className="bg-white border border-blue-200 rounded-3xl p-4 sm:p-5 shadow-subtle flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100">
+            <Wrench className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">In Progress Works</span>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-xl font-extrabold text-blue-600">{stats.by_status?.IN_PROGRESS || 0}</span>
-              <span className="text-[10px] text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded font-semibold">Active Crews</span>
+            <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">In Progress Works</span>
+            <div className="flex items-baseline gap-1.5 mt-0.5">
+              <span className="text-2xl font-extrabold text-blue-600">{stats.by_status?.IN_PROGRESS || 0}</span>
+              <span className="text-[10px] text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full font-extrabold border border-blue-200">Active Crews</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-950/60 rounded-xl p-3.5 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-5 h-5" />
+        <div className="bg-white border border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-subtle flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100">
+            <CheckCircle2 className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Work Done / Resolved</span>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-xl font-extrabold text-emerald-600">
+            <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Resolved & Verified</span>
+            <div className="flex items-baseline gap-1.5 mt-0.5">
+              <span className="text-2xl font-extrabold text-emerald-600">
                 {(stats.by_status?.WORK_DONE || 0) + (stats.by_status?.COMPLETED || 0)}
               </span>
-              <span className="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded font-semibold">Completed</span>
+              <span className="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-extrabold border border-emerald-200">On-Chain</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Severity Filter Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 shadow-xs">
+      {/* Severity Filter Tabs & Search Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-3xl p-3 shadow-subtle">
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {[
             { id: 'ALL', label: 'All Severities' },
-            { id: 'CRITICAL', label: '🔴 Critical Risk', badgeClass: 'text-red-600 font-bold' },
-            { id: 'HIGH', label: '🟠 High Risk', badgeClass: 'text-orange-600 font-bold' },
-            { id: 'MEDIUM', label: '🟡 Medium Risk' },
-            { id: 'LOW', label: '🟢 Low Risk' },
+            { id: 'CRITICAL', label: 'Critical' },
+            { id: 'HIGH', label: 'High Risk' },
+            { id: 'MEDIUM', label: 'Medium' },
+            { id: 'LOW', label: 'Low Wear' },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveSeverityTab(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
                 activeSeverityTab === tab.id
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
+                  ? 'bg-blue-600 text-white shadow-civic'
+                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/60'
               }`}
             >
               {tab.label}
@@ -264,9 +267,9 @@ export const BBMPDashboard = () => {
           <select
             value={activeStatusFilter}
             onChange={(e) => setActiveStatusFilter(e.target.value)}
-            className="px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg font-medium"
+            className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus-ring-civic"
           >
-            <option value="ALL">All Work Statuses</option>
+            <option value="ALL">All Statuses</option>
             <option value="PENDING">Pending Review</option>
             <option value="IN_PROGRESS">In Progress</option>
             <option value="WORK_DONE">Work Done</option>
@@ -275,7 +278,7 @@ export const BBMPDashboard = () => {
           <select
             value={infraFilter}
             onChange={(e) => setInfraFilter(e.target.value)}
-            className="px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg font-medium"
+            className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus-ring-civic"
           >
             <option value="ALL">All Infrastructure</option>
             <option value="ROAD">Road</option>
@@ -285,25 +288,25 @@ export const BBMPDashboard = () => {
             <option value="FOOTPATH">Footpath</option>
           </select>
 
-          <div className="relative min-w-[180px]">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+          <div className="relative min-w-[200px]">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
             <input
               type="text"
-              placeholder="Search by ID or notes..."
+              placeholder="Search by ID or remarks..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full text-xs pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full text-xs font-medium pl-8.5 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl focus-ring-civic placeholder:text-slate-400"
             />
           </div>
         </div>
       </div>
 
       {/* Severity-Ranked Work Order Table */}
-      <Card className="p-0 overflow-hidden shadow-sm">
+      <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-subtle">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-4">Severity & ID</th>
                 <th className="py-3 px-4">Asset Type & Location</th>
                 <th className="py-3 px-4">AI Defect Classification</th>
@@ -313,16 +316,16 @@ export const BBMPDashboard = () => {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <tbody className="divide-y divide-slate-100 text-xs">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-slate-400">
+                  <td colSpan={7} className="py-10 text-center text-slate-400 font-bold">
                     Loading municipal work orders...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-slate-400">
+                  <td colSpan={7} className="py-10 text-center text-slate-400 font-bold">
                     No defects matching the selected severity and filters.
                   </td>
                 </tr>
@@ -335,26 +338,26 @@ export const BBMPDashboard = () => {
                   return (
                     <tr
                       key={item.id}
-                      className={`hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors ${
-                        isCritical ? 'bg-red-50/20 dark:bg-red-950/10' : ''
+                      className={`hover:bg-slate-50/80 transition-colors ${
+                        isCritical ? 'bg-red-50/30' : ''
                       }`}
                     >
                       {/* Severity & ID */}
-                      <td className="py-3 px-4">
+                      <td className="py-3.5 px-4">
                         <div className="space-y-1">
                           <SeverityBadge level={severity} />
-                          <p className="font-mono text-[11px] text-slate-500 truncate max-w-[120px]">{item.id}</p>
-                          <span className="text-[10px] font-bold text-red-600 block">Risk: {riskScore}/100</span>
+                          <p className="font-mono text-[11px] text-slate-500 font-bold truncate max-w-[120px]">{item.id?.slice(0, 8)}...</p>
+                          <span className="text-[10px] font-extrabold text-red-600 block">Risk: {riskScore}/100</span>
                         </div>
                       </td>
 
                       {/* Asset & Area Address */}
-                      <td className="py-3 px-4">
-                        <div className="space-y-1">
-                          <span className="font-bold text-slate-900 capitalize block">
+                      <td className="py-3.5 px-4">
+                        <div className="space-y-0.5">
+                          <span className="font-extrabold text-slate-900 capitalize block">
                             {item.asset_type || 'Road'} Segment
                           </span>
-                          <span className="text-[11px] font-semibold text-slate-800 flex items-start gap-1 max-w-[200px]">
+                          <span className="text-[11px] font-semibold text-slate-700 flex items-start gap-1 max-w-[200px]">
                             <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
                             <span>{formatAddress(item.work_notes || item.device_info?.address, item.latitude, item.longitude)}</span>
                           </span>
@@ -365,10 +368,10 @@ export const BBMPDashboard = () => {
                       </td>
 
                       {/* AI Defect Breakdown & Frame Preview */}
-                      <td className="py-3 px-4">
+                      <td className="py-3.5 px-4">
                         <div className="flex items-center gap-2.5">
                           {item.media_items && item.media_items.length > 0 && (
-                            <div className="w-12 h-12 rounded-lg overflow-hidden border border-slate-200 shrink-0 bg-slate-100">
+                            <div className="w-12 h-12 rounded-xl overflow-hidden border border-slate-200 shrink-0 bg-slate-100 shadow-2xs">
                               <img
                                 src={`/api/v1/inspections/media/file/${item.media_items[0].file_path.split(/[\\/]/).pop()}`}
                                 alt="Capture"
@@ -383,11 +386,12 @@ export const BBMPDashboard = () => {
                                 {item.detections[0].class_name} ({Math.round(item.detections[0].confidence * 100)}%)
                               </span>
                             ) : (
-                              <span className="font-bold text-slate-800 block">Road Pothole Hazard</span>
+                              <span className="font-extrabold text-slate-800 block">Road Defect</span>
                             )}
                             <div className="flex items-center gap-1">
-                              <span className="text-[10px] font-extrabold text-emerald-800 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
-                                🔗 Polygon Verified
+                              <span className="text-[10px] font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.2 rounded-full border border-emerald-200 flex items-center gap-1">
+                                <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                                <span>Polygon Verified</span>
                               </span>
                             </div>
                           </div>
@@ -395,25 +399,25 @@ export const BBMPDashboard = () => {
                       </td>
 
                       {/* Work Execution Status */}
-                      <td className="py-3 px-4">
+                      <td className="py-3.5 px-4">
                         <StatusBadge status={item.status} />
                       </td>
 
                       {/* Assigned Engineer / Remarks */}
-                      <td className="py-3 px-4 max-w-[180px]">
+                      <td className="py-3.5 px-4 max-w-[180px]">
                         <div className="space-y-0.5">
-                          <p className="font-bold text-slate-900 text-xs truncate flex items-center gap-1">
+                          <p className="font-extrabold text-slate-900 text-xs truncate flex items-center gap-1">
                             <UserCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                             <span>{item.assigned_engineer || 'Unassigned Crew'}</span>
                           </p>
-                          <p className="text-[11px] text-slate-500 truncate" title={item.work_notes}>
+                          <p className="text-[11px] text-slate-500 font-medium truncate" title={item.work_notes}>
                             {item.work_notes || item.resolution_notes || 'Pending field survey'}
                           </p>
                         </div>
                       </td>
 
-                      {/* Date (IST) */}
-                      <td className="py-3 px-4 text-slate-600 text-[11px] font-semibold whitespace-nowrap">
+                      {/* Date */}
+                      <td className="py-3.5 px-4 text-slate-500 text-[11px] font-medium whitespace-nowrap">
                         <div className="flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5 text-slate-400" />
                           <span>{formatDate(item.created_at || item.captured_at)}</span>
@@ -421,33 +425,30 @@ export const BBMPDashboard = () => {
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
-                        {/* Quick Update Button */}
+                      <td className="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
                         <button
                           onClick={() => handleOpenUpdateModal(item)}
-                          className="py-1 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition-colors"
+                          className="py-1.5 px-3 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-extrabold inline-flex items-center gap-1 transition-colors shadow-2xs"
                         >
                           <Wrench className="w-3 h-3 text-amber-600" />
-                          <span>Update Work</span>
+                          <span>Update</span>
                         </button>
 
-                        {/* PDF Download Button */}
                         <a
                           href={reportApi.getPDFReportUrl(item.id)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="py-1 px-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition-colors"
+                          className="py-1.5 px-3 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-extrabold inline-flex items-center gap-1 transition-colors shadow-2xs"
                         >
                           <FileSpreadsheet className="w-3 h-3 text-blue-600" />
                           <span>PDF</span>
                         </a>
 
-                        {/* View Link */}
                         <Link
                           to={`/admin/inspections/${item.id}`}
-                          className="py-1 px-2 text-slate-600 hover:text-slate-900 font-bold inline-flex items-center gap-1"
+                          className="py-1 px-2 text-slate-500 hover:text-slate-900 font-extrabold inline-flex items-center gap-1"
                         >
-                          <Eye className="w-3 h-3" />
+                          <Eye className="w-3.5 h-3.5" />
                         </Link>
                       </td>
                     </tr>
@@ -457,33 +458,33 @@ export const BBMPDashboard = () => {
             </tbody>
           </table>
         </div>
-      </Card>
+      </div>
 
       {/* Status Update Modal */}
       {selectedItem && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center">
-                  <Wrench className="w-4 h-4" />
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 font-sans">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                  <Wrench className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">BBMP Work Status Update</h3>
-                  <p className="text-[11px] text-slate-500">Inspection #{selectedItem.id?.slice(0, 8)}</p>
+                  <h3 className="text-sm font-extrabold text-slate-900">Work Status Update</h3>
+                  <p className="text-[11px] text-slate-500 font-medium">Incident #{selectedItem.id?.slice(0, 8)}</p>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedItem(null)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-xl"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveStatus} className="space-y-3.5 text-xs">
+            <form onSubmit={handleSaveStatus} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block font-extrabold text-slate-700 uppercase tracking-wider text-[10px] mb-1.5">
                   Change Execution Status
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -496,10 +497,10 @@ export const BBMPDashboard = () => {
                       key={st.id}
                       type="button"
                       onClick={() => setStatusVal(st.id)}
-                      className={`p-2.5 rounded-xl border text-center font-bold flex flex-col items-center gap-1 transition-all ${
+                      className={`p-2.5 rounded-2xl border text-center font-extrabold flex flex-col items-center gap-1 transition-all ${
                         statusVal === st.id
-                          ? `${st.color} ring-2 ring-blue-500 font-extrabold shadow-xs`
-                          : 'border-slate-200 dark:border-slate-700 text-slate-600 bg-slate-50 dark:bg-slate-800'
+                          ? `${st.color} ring-2 ring-blue-500 shadow-2xs`
+                          : 'border-slate-200 text-slate-600 bg-slate-50 hover:bg-slate-100'
                       }`}
                     >
                       <st.icon className="w-4 h-4" />
@@ -510,8 +511,8 @@ export const BBMPDashboard = () => {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Assigned Engineer / Contractor Division
+                <label className="block font-extrabold text-slate-700 uppercase tracking-wider text-[10px] mb-1.5">
+                  Assigned Engineer / Contractor Unit
                 </label>
                 <input
                   type="text"
@@ -519,12 +520,12 @@ export const BBMPDashboard = () => {
                   placeholder="e.g. BBMP South Division - Er. Ramesh"
                   value={engineerVal}
                   onChange={(e) => setEngineerVal(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium focus-ring-civic"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block font-extrabold text-slate-700 uppercase tracking-wider text-[10px] mb-1.5">
                   Resolution Notes / Work Performed Log
                 </label>
                 <textarea
@@ -532,15 +533,15 @@ export const BBMPDashboard = () => {
                   placeholder="Details of repair works, asphalt laying, pothole patching, or scheduled execution dates..."
                   value={notesVal}
                   onChange={(e) => setNotesVal(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium focus-ring-civic"
                 />
               </div>
 
               <div className="flex gap-2 pt-2">
-                <Button type="button" variant="outline" fullWidth onClick={() => setSelectedItem(null)}>
+                <Button type="button" variant="outline" fullWidth onClick={() => setSelectedItem(null)} className="py-2.5 font-extrabold">
                   Cancel
                 </Button>
-                <Button type="submit" fullWidth loading={updating}>
+                <Button type="submit" fullWidth loading={updating} className="py-2.5 font-extrabold">
                   Save & Update Work Order
                 </Button>
               </div>
@@ -551,3 +552,4 @@ export const BBMPDashboard = () => {
     </div>
   );
 };
+
