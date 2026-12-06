@@ -332,7 +332,8 @@ export const BBMPDashboard = () => {
               ) : (
                 filtered.map((item) => {
                   const severity = item.severity_assessment?.severity_level || 'LOW';
-                  const riskScore = Math.round((item.severity_assessment?.overall_score || 5.0) * 10);
+                  const rawScore = Number(item.severity_assessment?.overall_score || 0);
+                  const riskScore = Math.round(rawScore > 10 ? rawScore : rawScore * 10);
                   const isCritical = severity === 'CRITICAL';
 
                   return (

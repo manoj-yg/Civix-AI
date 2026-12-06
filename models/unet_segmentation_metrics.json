@@ -1,0 +1,22 @@
+{
+  "model_name": "UNet_Defect_Segmentation",
+  "model_version": "2.0.0",
+  "architecture": "ResNet18-UNet (TorchScript)",
+  "input_size": 256,
+  "recommended_threshold": 0.65,
+  "train_samples": 623,
+  "val_samples": 103,
+  "training_seconds": 1346.7,
+  "cpu_inference_ms": 159.41,
+  "metrics": {
+    "global_dice": 0.8222,
+    "global_iou": 0.698,
+    "mean_positive_dice": 0.6677,
+    "mean_positive_iou": 0.54,
+    "precision": 0.7706,
+    "recall": 0.8811,
+    "pixel_accuracy": 0.9628,
+    "clean_image_fp_rate": 6e-05
+  },
+  "trained_at": "2026-12-06T03:36:49Z"
+}

@@ -213,12 +213,93 @@ def get_high_risk_assets(db: Session = Depends(get_db)):
 
 @router.get("/ai-metrics", response_model=StandardResponse[Dict[str, Any]])
 def get_ai_metrics():
+    import torch
+    from app.ai.pipelines.unified_pipeline import get_unified_pipeline
+
+    pipeline = get_unified_pipeline()
+    registry = pipeline.registry
+    registry.refresh_model_catalog()
+
+    models_list = [m.model_dump() for m in registry.list_registered_models()]
+    telemetry = registry.get_telemetry()
+    router_summary = pipeline.multi_asset_router.get_available_models_summary()
+
+    if torch.cuda.is_available():
+        accel = f"CUDA GPU ({torch.cuda.get_device_name(0)})"
+    elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+        accel = "Apple Silicon Metal GPU (MPS Available)"
+    else:
+        accel = "CPU Execution"
+
+    avg_lat = (telemetry.get("pipeline_total") or {}).get("avg_ms", 0.0)
+    active_names = [m["model_name"] for m in models_list if m.get("weights_present")]
+
     return StandardResponse(data={
         "pipeline_version": "2.0.0",
-        "avg_inference_latency_ms": 24.5,
-        "models_loaded": ["YOLOv8", "UNet", "XGBoost", "LSTM"],
-        "gpu_acceleration": "AVAILABLE (CUDA Fallback Active)"
+        "avg_inference_latency_ms": avg_lat,
+        "models_loaded": active_names,
+        "total_registered_models": len(models_list),
+        "production_weights_ready": sum(1 for m in models_list if m.get("weights_present")),
+        "supported_assets": ["ROAD", "BRIDGE", "FLYOVER", "STREETLIGHT", "FOOTPATH"],
+        "gpu_acceleration": accel,
+        "models": models_list,
+        "router_status": router_summary,
+        "runtime_telemetry": telemetry,
     })
+
+
+@router.get("/predictive-forecasts", response_model=StandardResponse[List[Dict[str, Any]]])
+def get_predictive_forecasts(limit: int = Query(20), db: Session = Depends(get_db)):
+    """
+    Runs real PyTorch LSTM degradation forecasting over live database inspections.
+    """
+    from app.ai.pipelines.unified_pipeline import get_unified_pipeline
+
+    pipeline = get_unified_pipeline()
+    lstm = pipeline.prediction_model
+
+    inspections = db.query(Inspection).options(
+        joinedload(Inspection.detections),
+        joinedload(Inspection.severity_assessment),
+    ).order_by(Inspection.created_at.desc()).limit(limit).all()
+
+    forecasts = []
+    for inc in inspections:
+        asset_type = inc.asset_type.value if hasattr(inc.asset_type, "value") else str(inc.asset_type)
+        raw_s = float(inc.severity_assessment.overall_score or 0.0) if inc.severity_assessment else 0.0
+        risk_score = round(raw_s if raw_s > 10 else raw_s * 10.0, 2)
+        sev_level = (
+            inc.severity_assessment.severity_level.value
+            if inc.severity_assessment and hasattr(inc.severity_assessment.severity_level, "value")
+            else (str(inc.severity_assessment.severity_level) if inc.severity_assessment else "LOW")
+        )
+        pred = lstm.predict_maintenance(
+            historical_records=[],
+            current_severity={"risk_score": risk_score},
+            asset_info={"infrastructure_type": asset_type, "traffic_level": "HIGH" if risk_score >= 65 else "MEDIUM"},
+        )
+        address = (inc.device_info or {}).get("address") if isinstance(inc.device_info, dict) else None
+        if not address:
+            address = reverse_geocode_address(inc.latitude, inc.longitude)
+
+        forecasts.append({
+            "inspection_id": str(inc.id),
+            "asset_type": asset_type,
+            "address": address,
+            "current_risk_score": risk_score,
+            "current_severity": sev_level,
+            "deterioration_probability": pred.get("deterioration_probability", 0.0),
+            "projected_risk_score": (pred.get("details") or {}).get("projected_risk_score", risk_score),
+            "predicted_future_severity": pred.get("predicted_future_severity", sev_level),
+            "estimated_maintenance_window": pred.get("estimated_maintenance_window", "30-90 days"),
+            "estimated_days_to_critical": pred.get("estimated_days_to_critical", 90),
+            "is_development_mock": pred.get("is_development_mock", False),
+            "defects": [d.class_name for d in (inc.detections or [])],
+            "captured_at": (inc.created_at or inc.captured_at).isoformat() if (inc.created_at or inc.captured_at) else None,
+        })
+
+    forecasts.sort(key=lambda x: x["deterioration_probability"], reverse=True)
+    return StandardResponse(data=forecasts)
 
 @router.get("/federated-metrics", response_model=StandardResponse[Dict[str, Any]])
 def get_federated_admin_metrics():

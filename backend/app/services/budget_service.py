@@ -57,7 +57,7 @@ class BudgetEstimationService:
         asset_mult = self.ASSET_COEFFICIENT.get(norm_asset, 1.0)
 
         # 2. Defect-specific material calculations
-        if "streetlight" in norm_asset or "lamp" in norm_defect or "pole" in norm_defect:
+        if "STREETLIGHT" in norm_asset or "lamp" in norm_defect or "pole" in norm_defect:
             # Electrical / Luminaire repairs
             is_pole = "pole" in norm_defect
             material_cost = 4500.0 if is_pole else 1800.0
@@ -68,7 +68,7 @@ class BudgetEstimationService:
             material_qty_str = "1x 90W LED Luminaire & Surge Protector" if not is_pole else "1x Octagonal Galvanized Pole Segment"
             repair_method = "Municipal Luminaire Replacement & Rewiring"
 
-        elif "footpath" in norm_asset or "tile" in norm_defect or "pavement" in norm_defect:
+        elif "FOOTPATH" in norm_asset or "tile" in norm_defect or "pavement" in norm_defect:
             # Paver blocks & curb repairs
             paver_rate_per_sq_m = 680.0 # 60mm M30 concrete interlocking paver blocks
             sand_bedding_rate = 140.0
@@ -80,7 +80,7 @@ class BudgetEstimationService:
             material_qty_str = f"{math.ceil(area * 40)} Interlocking Paver Blocks (60mm) + 0.15m³ Bedding Sand"
             repair_method = "Sub-base Compaction & Paver Block Relay"
 
-        elif "bridge" in norm_asset or "flyover" in norm_asset:
+        elif "BRIDGE" in norm_asset or "FLYOVER" in norm_asset:
             # Structural epoxy mortar / mastic asphalt for bridge decks
             volume_m3 = area * depth
             tonnes = volume_m3 * self.ASPHALT_DENSITY_TONNES_PER_M3

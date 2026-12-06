@@ -135,8 +135,15 @@ temp/*.db
 training/dataset/rddJapanIndiaFiltered/India/*
 training/dataset/rddJapanIndiaFiltered/Japan/*
 !training/dataset/rddJapanIndiaFiltered/rdd_JapanIndia.yaml
+training/dataset/crack_seg/
+training/dataset/crack_seg_masks/
 training/runs/
 training/wandb/
+
+# Pretrained weights >100MB (auto-downloaded via Hugging Face / training/download_models.py)
+models/yolo11_corrosion_seg.pt
+models/yolor_streetlights.pt
+models/mobileclip_blt.ts
 
 # Frontend dependencies & build
 frontend/node_modules/

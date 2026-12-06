@@ -20,6 +20,7 @@ class MediaOut(BaseModel):
     file_type: str
     mime_type: str
     file_size: int
+    job_id: Optional[str] = None
 
     class Config:
         from_attributes = True

@@ -30,6 +30,7 @@ def create_inspection(
         latitude=payload.latitude if payload.latitude is not None else 12.9716,
         longitude=payload.longitude if payload.longitude is not None else 77.5946,
         device_info=payload.device_info,
+        work_notes=payload.notes,
         status=InspectionStatusEnum.PENDING,
         ai_status=InspectionStatusEnum.PENDING
     )
@@ -57,10 +58,14 @@ async def upload_inspection_media(
     media = repo.add_media(db, id, file_path, file_type, file.content_type, file_size)
 
     # Queue AI job in background if image
+    job_id = None
     if file_type == "image":
-        background_tasks.add_task(process_ai_inspection_job, str(id), contents)
+        job_id = str(id)
+        background_tasks.add_task(process_ai_inspection_job, job_id, contents)
 
-    return StandardResponse(data=MediaOut.from_orm(media))
+    out = MediaOut.from_orm(media)
+    out.job_id = job_id
+    return StandardResponse(data=out)
 
 @router.get("/nearby", response_model=StandardResponse[List[dict]])
 def get_nearby_inspections(

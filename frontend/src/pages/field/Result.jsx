@@ -207,8 +207,14 @@ export const Result = () => {
         <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-3.5 space-y-1 shadow-2xs">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">Engineering Recommendation</span>
           <p className="text-xs font-bold text-blue-900">
-            {severity.recommendation || 'Schedule asphalt patch repair within 7 days.'}
+            {severity.details?.recommendation || severity.recommendation || 'Schedule maintenance repair within 7 days.'}
           </p>
+          {severity.details?.predicted_maintenance_window && (
+            <p className="text-[11px] font-semibold text-blue-700 pt-0.5">
+              LSTM Forecast Window: {severity.details.predicted_maintenance_window}
+              {severity.details?.damaged_area_sq_m ? ` • U-Net Area: ${severity.details.damaged_area_sq_m} m²` : ''}
+            </p>
+          )}
         </div>
 
         {/* Polygon Blockchain Transaction Proof */}

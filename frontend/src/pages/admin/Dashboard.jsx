@@ -157,7 +157,7 @@ export const Dashboard = () => {
           >
             Refresh
           </Button>
-          <Link to="/field/scanner">
+          <Link to="/field/scan">
             <Button size="sm" variant="primary" icon={Camera} className="bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-xs">
               Live Scanner
             </Button>
