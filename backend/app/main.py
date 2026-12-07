@@ -24,6 +24,7 @@ from app.api.v1.admin import router as admin_router
 from app.api.v1.federated import router as federated_router
 from app.api.v1.blockchain import router as blockchain_router
 from app.api.v1.jobs import router as jobs_router
+from app.api.v1.operations import defects_router, maintenance_router
 from app.api.legacy import router as legacy_router
 
 app = FastAPI(
@@ -65,6 +66,8 @@ app.include_router(admin_router, prefix=settings.API_V1_STR)
 app.include_router(federated_router, prefix=settings.API_V1_STR)
 app.include_router(blockchain_router, prefix=settings.API_V1_STR)
 app.include_router(jobs_router, prefix=settings.API_V1_STR)
+app.include_router(defects_router, prefix=settings.API_V1_STR)
+app.include_router(maintenance_router, prefix=settings.API_V1_STR)
 
 # 4. Include Legacy Frontend Compatibility Routers
 app.include_router(legacy_router)

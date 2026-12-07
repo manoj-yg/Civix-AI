@@ -163,8 +163,8 @@ class YOLOv8Adapter(DetectionModel):
                     "area_sq_m": area_sq_m
                 })
 
-        # Secondary crack detection heuristic (edge variance)
-        dx = np.abs(np.diff(gray, axis=1))
+        # Secondary crack detection heuristic (edge variance using int16 to prevent uint8 underflow)
+        dx = np.abs(np.diff(gray.astype(np.int16), axis=1))
         high_edges = np.argwhere(dx > (mean_val + std_val))
 
         if len(high_edges) > 100 and len(detections) == 0:
@@ -207,7 +207,7 @@ class YOLOv8Adapter(DetectionModel):
 
         if self.model is not None:
             try:
-                results = self.model(img_np, conf=confidence)
+                results = self.model(img_np, conf=confidence, verbose=False)
                 if len(results) > 0 and len(results[0].boxes) > 0:
                     boxes = results[0].boxes
                     for box in boxes:
@@ -235,8 +235,9 @@ class YOLOv8Adapter(DetectionModel):
                         })
             except Exception as e:
                 logger.warning(f"YOLO inference exception: {e}. Executing fallback feature extractor.")
-
-        if len(detections) == 0:
+                detections = self._fallback_detect(img_np, confidence=confidence)
+        else:
+            # Only use heuristic fallback if real YOLO weights failed to load
             detections = self._fallback_detect(img_np, confidence=confidence)
 
         elapsed_ms = round((time.perf_counter() - start_time) * 1000, 2)

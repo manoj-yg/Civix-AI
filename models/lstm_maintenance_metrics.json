@@ -1,0 +1,21 @@
+{
+  "model_name": "LSTM_Predictive_Maintenance",
+  "model_version": "2.0.0",
+  "architecture": "2-Layer LSTM + Temporal Attention (TorchScript)",
+  "seq_len": 8,
+  "num_features": 6,
+  "train_trajectories": 12800,
+  "val_trajectories": 3200,
+  "training_seconds": 34.19,
+  "cpu_inference_ms": 2.974,
+  "metrics": {
+    "mae": 0.0084,
+    "projected_score_mae": 0.6164,
+    "projected_score_rmse": 1.1355,
+    "r2_score": 0.9976,
+    "days_to_critical_mae": 4.5,
+    "future_severity_accuracy": 0.9828,
+    "critical_escalation_auc": 0.9991
+  },
+  "trained_at": "2026-12-06T03:14:00Z"
+}

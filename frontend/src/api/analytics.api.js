@@ -24,4 +24,8 @@ export const analyticsApi = {
   getAIMetrics: async () => {
     return await apiClient.get('/admin/ai-metrics');
   },
+
+  getPredictiveForecasts: async (limit = 20) => {
+    return await apiClient.get('/admin/predictive-forecasts', { params: { limit } });
+  },
 };

@@ -39,12 +39,16 @@ def test_yolo_adapters():
     assert isinstance(res["inference_time_ms"], float)
 
     # Test explicit YOLOv26 adapter if weights exist
-    yolo26 = YOLOv8Adapter(model_path="models/yolo26_model.pt")
+    from pathlib import Path
+    from app.core.config import settings
+    models_dir = Path(settings.MODELS_DIR)
+
+    yolo26 = YOLOv8Adapter(model_path=str(models_dir / "yolo26_model.pt"))
     res26 = yolo26.predict(dummy_img)
     assert res26["model_name"] == "YOLOv26_Pothole_Detector"
 
     # Test explicit YOLOv11 adapter if weights exist
-    yolo11 = YOLOv8Adapter(model_path="models/yolov11_model.pt")
+    yolo11 = YOLOv8Adapter(model_path=str(models_dir / "yolov11_model.pt"))
     res11 = yolo11.predict(dummy_img)
     assert res11["model_name"] == "YOLOv11_Pothole_Detector"
 

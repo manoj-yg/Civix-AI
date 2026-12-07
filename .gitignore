@@ -135,8 +135,16 @@ temp/*.db
 training/dataset/rddJapanIndiaFiltered/India/*
 training/dataset/rddJapanIndiaFiltered/Japan/*
 !training/dataset/rddJapanIndiaFiltered/rdd_JapanIndia.yaml
+training/dataset/crack_seg/
+training/dataset/crack_seg_masks/
 training/runs/
 training/wandb/
+data/
+.pytest_cache/
+
+# Model weights
+models/*.pt
+models/*.pth
 
 # Frontend dependencies & build
 frontend/node_modules/

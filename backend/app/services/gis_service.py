@@ -52,7 +52,8 @@ class GISService:
             joinedload(Inspection.severity_assessment)
         ).all()
         for inc in inspections:
-            score = (inc.severity_assessment.overall_score * 10.0) if inc.severity_assessment else 0.0
+            raw_s = float(inc.severity_assessment.overall_score or 0.0) if inc.severity_assessment else 0.0
+            score = raw_s if raw_s > 10.0 else (raw_s * 10.0)
             if score >= min_risk_score:
                 high_risk.append({
                     "inspection_id": str(inc.id),
@@ -105,7 +106,8 @@ class GISService:
         for inc in inspections:
             weight = 1.0
             if inc.severity_assessment:
-                weight = float(inc.severity_assessment.overall_score * 10.0)
+                raw_s = float(inc.severity_assessment.overall_score or 0.0)
+                weight = raw_s if raw_s > 10.0 else (raw_s * 10.0)
             points.append(HeatmapPoint(
                 latitude=inc.latitude,
                 longitude=inc.longitude,

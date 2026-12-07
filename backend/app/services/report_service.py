@@ -41,8 +41,8 @@ class ReportService:
 
         sev = inspection.severity_assessment
         severity_level = sev.severity_level.value if (sev and hasattr(sev.severity_level, "value")) else (sev.severity_level if sev else "LOW")
-        overall_score = sev.overall_score if sev else 0.0
-        risk_score = round(overall_score * 10.0, 2)
+        overall_score = float(sev.overall_score or 0.0) if sev else 0.0
+        risk_score = round(overall_score if overall_score > 10.0 else overall_score * 10.0, 2)
         details = sev.details if (sev and sev.details) else {}
 
         # Query blockchain verification status
@@ -76,7 +76,7 @@ class ReportService:
                 "severity_level": severity_level
             },
             "predictive_maintenance_trend": {
-                "forecasted_window": details.get("recommendation", "30-60 days"),
+                "forecasted_window": details.get("predicted_maintenance_window", "30-60 days"),
                 "deterioration_trend": "CRITICAL" if risk_score > 75 else ("ELEVATED" if risk_score > 50 else "STABLE")
             },
             "recommendation": {

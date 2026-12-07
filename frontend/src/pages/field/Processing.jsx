@@ -41,14 +41,19 @@ export const Processing = () => {
       try {
         if (jobId) {
           const res = await inspectionApi.getJobStatus(jobId);
-          if (res.status === 'COMPLETED') {
+          const job = res.data || res;
+          if (job.status === 'COMPLETED') {
             clearInterval(interval);
+            clearInterval(pollTimer);
+            clearTimeout(timeout);
             navigate(`/field/result?inspection_id=${inspectionId}`);
             return;
           }
-          if (res.status === 'FAILED') {
+          if (job.status === 'FAILED') {
             clearInterval(interval);
-            setError(res.error || 'AI pipeline processing failed.');
+            clearInterval(pollTimer);
+            clearTimeout(timeout);
+            setError(job.error || 'AI pipeline processing failed.');
             return;
           }
         }
